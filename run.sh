@@ -40,10 +40,11 @@ if [ ! -d .venv ]; then
 fi
 
 echo "→ Bağımlılıklar kontrol ediliyor…"
+PYTHON_BIN="$(pwd)/.venv/bin/python"
 REQ_FILE="backend/requirements.txt"
 DEPS_STAMP=".venv/.deps-$(sha256sum "$REQ_FILE" | cut -c1-16)"
 if [ ! -f "$DEPS_STAMP" ]; then
-  .venv/bin/python -m pip install -q --upgrade pip
+  "$PYTHON_BIN" -m pip install -q --upgrade pip
   .venv/bin/pip install -q -r "$REQ_FILE"
   rm -f .venv/.deps-*
   touch "$DEPS_STAMP"
@@ -57,4 +58,4 @@ echo "  Durdurmak için Ctrl+C"
 echo
 
 cd backend
-exec ../.venv/bin/python -m uvicorn app.main:app --host "$HOST" --port "$PORT"
+exec "$PYTHON_BIN" -m uvicorn app.main:app --host "$HOST" --port "$PORT"
