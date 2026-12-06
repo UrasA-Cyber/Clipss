@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  smoke:
+  linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,3 +37,35 @@ jobs:
           assert settings.whisper_model
           print("Clipss Pro", app.version, "hazır")
           PY
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: PowerShell sözdizimi
+        shell: pwsh
+        run: |
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "run.ps1"), [ref]$null, [ref]$errors)
+          if ($errors) {
+            $errors | ForEach-Object { Write-Host $_.Message }
+            exit 1
+          }
+          Write-Host "run.ps1 OK"
+
+      - name: FFmpeg kur
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Bağımlılıkları kur
+        run: pip install -r backend/requirements.txt
+
+      - name: Uygulamayı içe aktar
+        run: python -c "import sys; sys.path.insert(0, 'backend'); from app.main import app; print('Clipss Pro', app.version, 'Windows hazır')"

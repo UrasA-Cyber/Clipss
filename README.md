@@ -1,6 +1,6 @@
 # Clipss Pro
 
-[![CI](https://github.com/UrasA-Cyber/clipss-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/UrasA-Cyber/clipss-pro/actions/workflows/ci.yml)
+[![CI](https://github.com/UrasA-Cyber/Clipss/actions/workflows/ci.yml/badge.svg)](https://github.com/UrasA-Cyber/Clipss/actions/workflows/ci.yml)
 
 Uzun videoyu **gerçekten** kliplere bölen, tamamen **kendi bilgisayarında** çalışan klip üretici.
 
@@ -12,21 +12,46 @@ Demo verisi yoktur. Sonuç ekranındaki videolar diskteki gerçek dosyalardır.
 
 ## Hızlı başlangıç
 
+### Linux / macOS
+
 ```bash
 git clone https://github.com/UrasA-Cyber/Clipss.git
-cd clipss-pro
+cd Clipss
 ./run.sh
+```
+
+FFmpeg yoksa: `sudo apt install ffmpeg` (Debian/Ubuntu) veya `brew install ffmpeg` (macOS).
+
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/UrasA-Cyber/Clipss.git
+cd Clipss
+winget install --id Python.Python.3.12 -e
+winget install --id Gyan.FFmpeg -e
+```
+
+Kurulumdan sonra **terminali kapatıp yeniden açın** (PATH güncellensin), sonra:
+
+```powershell
+.\run.ps1
+```
+
+PowerShell betiği engelliyorsa `run.bat` dosyasına çift tıklayın veya:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
 Tarayıcıda **http://127.0.0.1:8000** açılır. İlk çalıştırmada bağımlılıklar ve Whisper `small` modeli (~460 MB) bir kez indirilir; sonraki açılışlar saniyeler içinde başlar.
 
 | Gereksinim | Not |
 |---|---|
-| Python 3.10+ | `run.sh` sürümü kendisi kontrol eder |
-| FFmpeg + ffprobe | `sudo apt install ffmpeg` · `brew install ffmpeg` |
+| Python 3.10+ | Windows'ta 3.12 önerilir; tüm paketlerin hazır wheel'i var |
+| FFmpeg + ffprobe | Windows: `winget install Gyan.FFmpeg` (libass dahil) |
 | 4+ çekirdek, 8 GB RAM | `small` model + 12 klip için önerilir |
 
-Windows'ta **WSL2** kullanın. Docker ile çalıştırmak için `docker compose up --build`.
+Docker ile çalıştırmak için `docker compose up --build`.
 
 > **Gizlilik:** Video, ses ve transkript cihazınızdan çıkmaz. Ücretli bir API zorunlu değildir; OpenAI anahtarı yalnızca isteğe bağlı yeniden sıralama içindir.
 
@@ -50,8 +75,8 @@ Ek olarak: kapak görseli (JPG), altyazı açıksa SRT, `transcript.txt`, `analy
 
 ## 2. Gereksinimler
 
-- Linux / macOS (Windows için WSL2 önerilir)
-- Python **3.10+** (3.12–3.13 test edildi)
+- Linux, macOS veya **Windows 10/11** (Windows'ta PowerShell; WSL2 alternatif)
+- Python **3.10+** (3.12–3.13 test edildi; Windows'ta 3.12 önerilir)
 - **FFmpeg** (libass ve libx264 destekli)
 - 4+ çekirdek CPU, 8 GB RAM önerilir
 - Disk: kaynak videonun yaklaşık **0,4 katı** + model boyutu
@@ -64,12 +89,19 @@ ffmpeg -version | head -1
 ffmpeg -filters | grep -E "subtitles|ass"
 ```
 
+Windows PowerShell karşılığı:
+
+```powershell
+ffmpeg -version | Select-Object -First 1
+ffmpeg -hide_banner -filters | Select-String subtitles
+```
+
 ---
 
 ## 3. Kurulum
 
 ```bash
-cd clipss-pro
+cd Clipss        # zip'ten çıkardıysanız: cd Clipss
 
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
@@ -92,6 +124,42 @@ Manuel çalıştırma:
 cd backend
 ../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+### Windows (yerel kurulum)
+
+Gerekenler:
+
+```powershell
+winget install --id Python.Python.3.12 -e
+winget install --id Gyan.FFmpeg -e
+```
+
+Kurulumdan sonra **terminali kapatıp yeniden açın** (PATH güncellensin), sonra:
+
+```powershell
+cd Clipss
+.\run.ps1
+```
+
+`run.ps1` sırasıyla Python sürümünü, FFmpeg/ffprobe varlığını ve libass desteğini kontrol eder; `.venv` yoksa oluşturur, bağımlılıkları kurar ve sunucuyu başlatır. Sonraki çalıştırmalarda hazır adımları atlar.
+
+Takılırsan:
+
+- `run.ps1 cannot be loaded because running scripts is disabled` → `Set-ExecutionPolicy -Scope Process Bypass` çalıştır ya da **`run.bat`** dosyasına çift tıkla.
+- `ffmpeg bulunamadı` → terminali yeniden aç; `where.exe ffmpeg` ile yolu doğrula.
+- `run.bat` aynı başlatıcıdır; sunucu kapanınca pencere açık kalır ki hata mesajını okuyabilesin.
+
+Manuel PowerShell karşılığı:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r backend\requirements.txt
+Copy-Item .env.example .env    # isteğe bağlı
+cd backend
+..\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Çıktılar `storage\jobs\` altında, Whisper modeli `storage\models\` içinde tutulur. İlk kurulumda Windows Defender taraması açılışı birkaç saniye geciktirebilir.
 
 ### Docker
 
@@ -218,7 +286,7 @@ curl -O http://127.0.0.1:8000/api/jobs/JOB_ID/download
 ## 9. Klasör yapısı
 
 ```
-clipss-pro/
+Clipss/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py        # FastAPI uçları
@@ -227,6 +295,7 @@ clipss-pro/
 │   │   ├── subtitles.py   # ASS/SRT üretimi, Türkçe büyük harf
 │   │   ├── social.py      # X / LinkedIn / bülten metinleri
 │   │   ├── state.py       # kalıcı iş kayıtları
+│   │   ├── stdio.py       # terminal kapansa da çalışan log akışı
 │   │   └── config.py      # .env ayarları
 │   ├── assets/fonts/      # Archivo Black + Manrope (OFL)
 │   └── requirements.txt
@@ -238,7 +307,9 @@ clipss-pro/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── .env.example
-├── run.sh
+├── run.sh                 # Linux / macOS
+├── run.ps1                # Windows (PowerShell)
+├── run.bat                # Windows (çift tık)
 └── README.md
 ```
 
@@ -288,6 +359,22 @@ nohup ./run.sh >> /tmp/clipss-pro.log 2>&1 &
 
 **Port dolu**
 `CLIPSS_PORT=8010 ./run.sh`
+
+**Windows'ta betik çalışmıyor**
+PowerShell indirilen `.ps1` dosyalarını varsayılan olarak engeller:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\run.ps1
+```
+
+veya `run.bat` dosyasına çift tıkla. Kalıcı çözüm için: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+**Windows'ta Türkçe karakterler bozuk**
+`run.ps1` `PYTHONUTF8=1` ve UTF-8 konsol kodlamasını ayarlar. Yine bozuksa PowerShell'de `chcp 65001` çalıştır.
+
+**Windows'ta altyazı yakılmıyor**
+`ffmpeg -hide_banner -filters | Select-String subtitles` çıktısı boşsa derlemede libass yok. `winget install --id Gyan.FFmpeg -e` ile "full" sürümü kur.
 
 ---
 
