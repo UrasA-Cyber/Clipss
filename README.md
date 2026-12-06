@@ -13,7 +13,7 @@ Demo verisi yoktur. Sonuç ekranındaki videolar diskteki gerçek dosyalardır.
 ## Hızlı başlangıç
 
 ```bash
-git clone https://github.com/UrasA-Cyber/clipss-pro.git
+git clone https://github.com/UrasA-Cyber/Clipss.git
 cd clipss-pro
 ./run.sh
 ```
