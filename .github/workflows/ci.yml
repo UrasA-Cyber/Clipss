@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: FFmpeg kur
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Bağımlılıkları kur
+        run: pip install -r backend/requirements.txt
+
+      - name: Sözdizimi kontrolü
+        run: python -m compileall -q backend/app
+
+      - name: Uygulamayı içe aktar
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "backend")
+          from app.main import app
+          from app.config import settings
+          assert app.version == "1.0.0"
+          assert settings.whisper_model
+          print("Clipss Pro", app.version, "hazır")
+          PY

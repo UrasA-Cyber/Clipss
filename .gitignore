@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+storage/
+testdata/*.mp4
+testdata/*.wav
+*.zip
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/
+.ruff_cache/

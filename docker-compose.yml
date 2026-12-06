@@ -1,0 +1,18 @@
+services:
+  clipss:
+    build: .
+    container_name: clipss-pro
+    ports:
+      - "8000:8000"
+    environment:
+      CLIPSS_WHISPER_MODEL: small
+      CLIPSS_DEVICE: cpu
+      CLIPSS_COMPUTE_TYPE: int8
+      CLIPSS_MAX_CLIPS: "15"
+      CLIPSS_DEFAULT_CLIPS: "12"
+    volumes:
+      - clipss-data:/data
+    restart: unless-stopped
+
+volumes:
+  clipss-data:

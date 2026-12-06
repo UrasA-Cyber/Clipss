@@ -1,0 +1,9 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+yt-dlp>=2025.1.15
+faster-whisper==1.1.1
+# PyAV 19 kaldırdı metadata_errors; faster-whisper 18.x ile uyumlu.
+av==18.1.1
+requests>=2.31
+numpy>=1.26
