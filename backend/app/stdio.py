@@ -23,6 +23,14 @@ def _usable(stream: TextIO | None) -> bool:
         return False
 
 
+def _utf8(stream: TextIO | None) -> None:
+    """Windows konsolu cp1252 olabilir; Türkçe karakterlerde çökmemesi için."""
+    try:
+        stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+    except (AttributeError, OSError, ValueError):
+        pass
+
+
 def ensure_stdio() -> None:
     """Rebind stdout/stderr when the launching terminal is gone.
 
@@ -32,6 +40,9 @@ def ensure_stdio() -> None:
     single byte reaches disk. Pointing the streams at a log file keeps
     background jobs working.
     """
+    _utf8(sys.stdout)
+    _utf8(sys.stderr)
+
     if _usable(sys.stdout) and _usable(sys.stderr):
         return
 
