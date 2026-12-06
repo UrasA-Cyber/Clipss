@@ -402,6 +402,7 @@ def _render_clip(
     clips_dir: Path,
     options: dict[str, Any],
     language: str,
+    subtitle_language: str = "auto",
 ) -> dict[str, Any]:
     _check_cancel(job)
     start = max(0.0, float(clip["start"]))
@@ -446,6 +447,7 @@ def _render_clip(
             font_pop=settings.font_pop,
             font_body=settings.font_body,
             language=language,
+            subtitle_language=subtitle_language,
         )
     if srt_path:
         subtitles.write_srt(cues, srt_path)
@@ -723,6 +725,7 @@ def run_pipeline(job: dict[str, Any]) -> None:
                 clips_dir=clips_dir,
                 options=options,
                 language=detected,
+                subtitle_language=options.get("subtitle_language", "auto"),
             )
             clips.append(rendered)
             manager.log(job, f"Klip {index:02d} hazır · {rendered['duration']:.1f} sn · viral {rendered['score']['overall']}")

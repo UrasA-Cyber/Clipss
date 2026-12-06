@@ -183,11 +183,14 @@ def write_ass(
     font_pop: str = "Archivo Black",
     font_body: str = "Manrope",
     language: str = "tr",
+    subtitle_language: str = "auto",
 ) -> None:
     layout = ASPECT_LAYOUT.get(aspect, ASPECT_LAYOUT["9:16"])
     style_line, base, accent, _font = _style_block(style, brand, aspect, font_pop, font_body)
     uppercase = style == "pop"
-    turkish = str(language or "").lower().startswith("tr")
+    # Use subtitle_language for Turkish detection, fall back to language if auto
+    effective_lang = subtitle_language if subtitle_language != "auto" else language
+    turkish = str(effective_lang or "").lower().startswith("tr")
     events: list[str] = []
 
     for cue in cues:

@@ -171,6 +171,8 @@ def _parse_options(raw: str | None) -> dict[str, Any]:
     style = str(data.get("subtitle_style", "pop"))
     brand = str(data.get("brand", "northside"))
     layout = str(data.get("layout", "blur"))
+    language = str(data.get("language", "auto"))[:12] or "auto"
+    subtitle_language = str(data.get("subtitle_language", "auto"))[:8] or "auto"
 
     return {
         "clip_count": clamp_int("clip_count", settings.default_clips, 1, settings.max_clips),
@@ -180,7 +182,8 @@ def _parse_options(raw: str | None) -> dict[str, Any]:
         "subtitle_style": style if style in STYLES else "pop",
         "brand": brand if brand in BRANDS else "northside",
         "layout": layout if layout in LAYOUTS else "blur",
-        "language": str(data.get("language", "auto"))[:12] or "auto",
+        "language": language,
+        "subtitle_language": subtitle_language,
     }
 
 

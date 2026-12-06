@@ -256,6 +256,7 @@
       min_duration: minDur,
       max_duration: maxDur,
       language: el.language.value || "auto",
+      subtitle_language: el.subtitle_language.value || "auto",
     };
   }
 
