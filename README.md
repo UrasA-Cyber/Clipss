@@ -8,6 +8,8 @@ Bağlantı yapıştır ya da dosya yükle → konuşma Whisper ile kelime kelime
 
 Demo verisi yoktur. Sonuç ekranındaki videolar diskteki gerçek dosyalardır.
 
+![Clipss Pro arayüzü](docs/screenshot.jpg)
+
 ## Hızlı başlangıç
 
 ```bash
