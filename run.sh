@@ -28,9 +28,10 @@ command -v ffmpeg >/dev/null 2>&1 \
 command -v ffprobe >/dev/null 2>&1 \
   || fail "ffprobe bulunamadı; FFmpeg kurulumunu tamamlayın."
 
-ffmpeg -hide_banner -filters 2>/dev/null | grep -q ' subtitles ' \
-  || fail "FFmpeg libass desteği olmadan derlenmiş; altyazı yakılamaz.
+if ! ffmpeg -hide_banner -filters 2>/dev/null | grep 'subtitles' >/dev/null; then
+  fail "FFmpeg libass desteği olmadan derlenmiş; altyazı yakılamaz.
 Tam bir FFmpeg sürümü kurun: https://ffmpeg.org/download.html"
+fi
 
 # ---------------------------------------------------------------- sanal ortam
 if [ ! -d .venv ]; then
