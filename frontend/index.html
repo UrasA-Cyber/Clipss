@@ -210,8 +210,53 @@
                       <option value="sw">Kiswahili</option>
                     </select>
                   </label>
+                  <label class="opt-select" for="subtitle_language">
+                    <span>Altyazı dili</span>
+                    <select id="subtitle_language" name="subtitle_language">
+                      <option value="source" selected>Kaynak dille aynı</option>
+                      <option value="tr">Türkçe</option>
+                      <option value="en">İngilizce</option>
+                      <option value="de">Almanca</option>
+                      <option value="fr">Fransızca</option>
+                      <option value="es">İspanyolca</option>
+                      <option value="it">İtalyanca</option>
+                      <option value="pt">Portekizce</option>
+                      <option value="nl">Felemenkçe</option>
+                      <option value="pl">Lehçe</option>
+                      <option value="ru">Rusça</option>
+                      <option value="uk">Ukraynaca</option>
+                      <option value="ar">Arapça</option>
+                      <option value="fa">Farsça</option>
+                      <option value="hi">Hintçe</option>
+                      <option value="bn">Bengalce</option>
+                      <option value="ur">Urduca</option>
+                      <option value="id">Endonezce</option>
+                      <option value="ms">Malayca</option>
+                      <option value="vi">Vietnamca</option>
+                      <option value="th">Tayca</option>
+                      <option value="ja">Japonca</option>
+                      <option value="ko">Korece</option>
+                      <option value="zh">Çince</option>
+                      <option value="he">İbranice</option>
+                      <option value="el">Yunanca</option>
+                      <option value="cs">Çekçe</option>
+                      <option value="sk">Slovakça</option>
+                      <option value="hu">Macarca</option>
+                      <option value="ro">Rumence</option>
+                      <option value="bg">Bulgarca</option>
+                      <option value="hr">Hırvatça</option>
+                      <option value="sr">Sırpça</option>
+                      <option value="sv">İsveççe</option>
+                      <option value="da">Danca</option>
+                      <option value="fi">Fince</option>
+                      <option value="no">Norveççe</option>
+                      <option value="az">Azerice</option>
+                      <option value="kk">Kazakça</option>
+                      <option value="sw">Svahili</option>
+                    </select>
+                  </label>
                 </div>
-                <p class="opt-note">Altyazı stili ve marka rengi doğrudan videoya yakılır; <strong>Kapalı</strong> seçilirse videoya yazı eklenmez. Yerleşim, dikey kadraja sığmayan videolarda zemini bulanıklaştırır ya da kırpar.</p>
+                <p class="opt-note">Altyazı stili ve marka rengi doğrudan videoya yakılır; <strong>Kapalı</strong> seçilirse videoya yazı eklenmez. Altyazı dili kaynaktan farklıysa metin cihazında yerel NLLB modeliyle çevrilir (ilk seferde ~620 MB indirir, sonrası çevrimdışı). Yerleşim, dikey kadraja sığmayan videolarda zemini bulanıklaştırır ya da kırpar.</p>
               </div>
             </div>
 
@@ -289,6 +334,7 @@
               <li data-stage="audio"><span class="js-dot"></span><strong>Ses</strong><em>16 kHz mono</em></li>
               <li data-stage="transcribe"><span class="js-dot"></span><strong>Transkript</strong><em>Kelime zamanları</em></li>
               <li data-stage="highlights"><span class="js-dot"></span><strong>Seçim</strong><em>Viral puanlama</em></li>
+              <li data-stage="translate"><span class="js-dot"></span><strong>Çeviri</strong><em>Yerel NLLB</em></li>
               <li data-stage="render"><span class="js-dot"></span><strong>Render</strong><em>Altyazı + MP4</em></li>
               <li data-stage="package"><span class="js-dot"></span><strong>Paket</strong><em>ZIP + metinler</em></li>
             </ol>

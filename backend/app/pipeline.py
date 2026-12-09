@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from . import highlights, social as social_module, subtitles
+from . import highlights, social as social_module, subtitles, translate
 from .config import settings
 from .state import manager
 
@@ -402,6 +402,7 @@ def _render_clip(
     clips_dir: Path,
     options: dict[str, Any],
     language: str,
+    caption_language: str,
 ) -> dict[str, Any]:
     _check_cancel(job)
     start = max(0.0, float(clip["start"]))
@@ -429,6 +430,11 @@ def _render_clip(
     brand = options["brand"]
     captions_on = style != "none"
     cues = subtitles.build_cues(relative_words, aspect=aspect, style=style) if captions_on else []
+    if cues and caption_language and caption_language != language:
+        try:
+            cues = translate.translate_cues(cues, language, caption_language)
+        except translate.TranslationError as exc:
+            raise PipelineError(str(exc)) from exc
 
     base = f"clip-{index:02d}"
     ass_name = f"{base}.ass" if cues else None
@@ -445,7 +451,7 @@ def _render_clip(
             brand=brand,
             font_pop=settings.font_pop,
             font_body=settings.font_body,
-            language=language,
+            language=caption_language or language,
         )
     if srt_path:
         subtitles.write_srt(cues, srt_path)
@@ -528,7 +534,15 @@ def _render_clip(
     score = clip["score"]
     title = clip.get("title") or highlights.make_title(clip["text"], language)
     reason = clip.get("reason") or highlights.make_reason(score)
-    social = social_module.make_social(title, clip["text"], language, score)
+    social_text = clip["text"]
+    if caption_language and caption_language != language:
+        try:
+            title, social_text = translate.translate_texts(
+                [title, clip["text"][:420]], language, caption_language
+            )
+        except translate.TranslationError as exc:
+            raise PipelineError(str(exc)) from exc
+    social = social_module.make_social(title, social_text, caption_language or language, score)
 
     _check_cancel(job)
     clip_id_prefix = f"/api/jobs/{job['id']}"
@@ -706,6 +720,35 @@ def run_pipeline(job: dict[str, Any]) -> None:
             f"({sum(1 for c in chosen if c.get('clean_start') and c.get('clean_end'))} tam cümle, "
             f"{selection_meta.get('mode', 'heuristic')}).",
         )
+        requested_caption = str(options.get("subtitle_language", "source") or "source").strip().lower()
+        caption_language = detected if requested_caption in {"", "source", "auto"} else requested_caption
+        if options.get("subtitle_style") == "none":
+            # Altyazı kapalıysa çeviri de gerekmez; model boşuna yüklenmesin.
+            caption_language = detected
+        if caption_language != detected:
+            if not translate.is_supported(caption_language):
+                raise PipelineError(
+                    f"'{caption_language}' dili için altyazı çevirisi desteklenmiyor."
+                )
+            if not translate.is_supported(detected):
+                raise PipelineError(
+                    f"Konuşma dili ({detected}) çeviri modelinde tanınmadı. "
+                    "Konuşma dilini elle seçip tekrar deneyin."
+                )
+            _progress(job, 52, "translate", "Altyazılar çevriliyor…", eta=False)
+            manager.log(
+                job,
+                f"Altyazılar {translate.language_name(detected)} → "
+                f"{translate.language_name(caption_language)} çevriliyor "
+                "(NLLB-200; ilk çalıştırmada ~620 MB model indirilir).",
+            )
+            try:
+                translate.ensure_ready(lambda message: manager.log(job, message))
+            except translate.TranslationError as exc:
+                raise PipelineError(str(exc)) from exc
+        else:
+            _progress(job, 52, "translate", "Altyazı dili kaynakla aynı; çeviri atlandı.", eta=False)
+
         _progress(job, 54, "render", f"{len(chosen)} klip hazırlanıyor…")
 
         base_path = f"/api/jobs/{job_id}"
@@ -723,6 +766,7 @@ def run_pipeline(job: dict[str, Any]) -> None:
                 clips_dir=clips_dir,
                 options=options,
                 language=detected,
+                caption_language=caption_language,
             )
             clips.append(rendered)
             manager.log(job, f"Klip {index:02d} hazır · {rendered['duration']:.1f} sn · viral {rendered['score']['overall']}")
@@ -750,6 +794,7 @@ def run_pipeline(job: dict[str, Any]) -> None:
         result: dict[str, Any] = {
             "duration": round(duration, 2),
             "language": detected,
+            "subtitle_language": caption_language,
             "language_probability": round(probability, 3),
             "clips": clips,
             "clip_count": len(clips),

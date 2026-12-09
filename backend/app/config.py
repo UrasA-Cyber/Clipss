@@ -76,6 +76,7 @@ class Settings:
     cookies_file: str
     openai_api_key: str
     openai_model: str
+    translate_model: str
     server_cost_per_hour_usd: float
 
     cors_origins: str
@@ -121,6 +122,7 @@ def load_settings() -> Settings:
         cookies_file=_env("CLIPSS_COOKIES_FILE", ""),
         openai_api_key=_env("CLIPSS_OPENAI_API_KEY", ""),
         openai_model=_env("CLIPSS_OPENAI_MODEL", "gpt-4o-mini"),
+        translate_model=_env("CLIPSS_TRANSLATE_MODEL", "JustFrederik/nllb-200-distilled-600M-ct2-int8"),
         server_cost_per_hour_usd=_float("CLIPSS_SERVER_COST_PER_HOUR_USD", 0.24),
         cors_origins=_env("CLIPSS_CORS_ORIGINS", "*"),
     )

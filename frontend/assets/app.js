@@ -9,7 +9,7 @@
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
   const STORAGE_KEY = "clipss.pro.job";
-  const STAGE_ORDER = ["download", "probe", "audio", "transcribe", "highlights", "render", "package"];
+  const STAGE_ORDER = ["download", "probe", "audio", "transcribe", "highlights", "translate", "render", "package"];
   const STAGE_LABEL = {
     queued: "Sırada",
     download: "İndirme",
@@ -17,6 +17,7 @@
     audio: "Ses çıkarma",
     transcribe: "Transkript",
     highlights: "An seçimi",
+    translate: "Çeviri",
     render: "Render",
     package: "Paketleme",
     done: "Tamamlandı",
@@ -55,6 +56,7 @@
       brand: "northside",
       layout: "blur",
       language: "auto",
+      subtitle_language: "source",
     },
     health: null,
     busy: false,
@@ -76,6 +78,7 @@
     minDur: $("#minDur"),
     maxDur: $("#maxDur"),
     language: $("#language"),
+    subtitleLanguage: $("#subtitle_language"),
     optBody: $("#optBody"),
     optToggle: $("#optToggle"),
     enginePill: $("#enginePill"),
@@ -256,6 +259,7 @@
       min_duration: minDur,
       max_duration: maxDur,
       language: el.language.value || "auto",
+      subtitle_language: el.subtitleLanguage?.value || "source",
     };
   }
 
@@ -460,6 +464,7 @@
 
     let pipeStage = stage;
     if (stage === "probe" || stage === "audio") pipeStage = "download";
+    if (stage === "translate") pipeStage = "highlights";
     if (stage === "done") pipeStage = "package";
     const pipeIndex = stageIndex(pipeStage);
     $$("#pipe li").forEach((li, index) => {
@@ -520,7 +525,9 @@
     setSeg("subtitle_style", result.options?.subtitle_style || state.options.subtitle_style);
     setSeg("brand", result.options?.brand || state.options.brand);
 
-    el.resultSummary.textContent = `${result.clip_count} klip · ${fmtDuration(result.duration)} kaynak · konuşma dili ${result.language} · işlem ${fmtDuration(result.cost?.processing_seconds || 0)}.`;
+    const captionLang = (result.subtitle_language || result.language || "").toUpperCase();
+    const translated = captionLang && captionLang !== (result.language || "").toUpperCase();
+    el.resultSummary.textContent = `${result.clip_count} klip · ${fmtDuration(result.duration)} kaynak · konuşma dili ${result.language}${translated ? ` · altyazı ${captionLang}` : ""} · işlem ${fmtDuration(result.cost?.processing_seconds || 0)}.`;
     const captionsOff = result.options?.subtitle_style === "none";
     if (el.downloadTitle) el.downloadTitle.textContent = captionsOff ? "Tüm klipler" : "Tüm klipler + altyazılar";
     el.downloadSub.textContent = captionsOff
@@ -534,7 +541,7 @@
       (clip) => clip.aligned?.start && clip.aligned?.end
     ).length;
     const meta = [
-      `${result.language.toUpperCase()} · %${Math.round((result.language_probability || 0) * 100)} güven`,
+      `${result.language.toUpperCase()}${translated ? ` → ${captionLang}` : ""} · %${Math.round((result.language_probability || 0) * 100)} güven`,
       `${result.clip_count} klip`,
       alignedCount ? `${alignedCount}/${result.clip_count} tam cümle` : null,
       `işlem ${fmtDuration(cost.processing_seconds || 0)}`,

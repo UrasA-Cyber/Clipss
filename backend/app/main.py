@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import settings
 from .state import manager
 from .stdio import ensure_stdio
+from . import translate
 
 ensure_stdio()
 
@@ -28,7 +29,7 @@ logging.basicConfig(
 )
 log = logging.getLogger("clipss.api")
 
-app = FastAPI(title="Clipss Pro", version="1.0.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="Clipss Pro", version="1.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 origins = [value.strip() for value in settings.cors_origins.split(",") if value.strip()]
 app.add_middleware(
@@ -134,6 +135,7 @@ def config() -> dict[str, Any]:
             "brand": "northside",
             "layout": "blur",
             "language": "auto",
+            "subtitle_language": "source",
         },
         "limits": {
             "max_clips": settings.max_clips,
@@ -171,6 +173,11 @@ def _parse_options(raw: str | None) -> dict[str, Any]:
     style = str(data.get("subtitle_style", "pop"))
     brand = str(data.get("brand", "northside"))
     layout = str(data.get("layout", "blur"))
+    subtitle_language = str(data.get("subtitle_language", "source") or "source").strip().lower()[:12]
+    if subtitle_language in {"", "source", "auto"}:
+        subtitle_language = "source"
+    elif not translate.is_supported(subtitle_language):
+        subtitle_language = "source"
 
     return {
         "clip_count": clamp_int("clip_count", settings.default_clips, 1, settings.max_clips),
@@ -181,6 +188,7 @@ def _parse_options(raw: str | None) -> dict[str, Any]:
         "brand": brand if brand in BRANDS else "northside",
         "layout": layout if layout in LAYOUTS else "blur",
         "language": str(data.get("language", "auto"))[:12] or "auto",
+        "subtitle_language": subtitle_language,
     }
 
 

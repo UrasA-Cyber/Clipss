@@ -33,7 +33,7 @@ jobs:
           sys.path.insert(0, "backend")
           from app.main import app
           from app.config import settings
-          assert app.version == "1.0.0"
+          assert app.version == "1.1.0"
           assert settings.whisper_model
           print("Clipss Pro", app.version, "hazır")
           PY

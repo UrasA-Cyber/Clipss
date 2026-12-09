@@ -184,7 +184,11 @@ docker compose up --build
    - klibe tıkla → X / LinkedIn / Bülten metnini kopyala,
    - **ZIP indir** ile hepsini al.
 
-Konuşma dili listesinde 35+ yaygın dil vardır; **Otomatik algıla** seçildiğinde Whisper videonun dilini kendisi bulur. Altyazılar videonun kendi dilinde yazılır.
+Konuşma dili listesinde 35+ yaygın dil vardır; **Otomatik algıla** seçildiğinde Whisper videonun dilini kendisi bulur.
+
+**Altyazı dili** ayrı bir seçenektir. `Kaynak dille aynı` bırakılırsa altyazı konuşulan dilde yazılır. Başka bir dil seçersen (ör. İngilizce video → Türkçe altyazı) altyazı cue'ları, klip başlığı ve sosyal metinler cihazında çalışan **NLLB-200** modeliyle çevrilir. Çeviri ilk seferde yaklaşık 620 MB model indirir, sonrasında tamamen çevrimdışıdır; ücretli API kullanmaz. Zamanlamalar korunur, klipler cümle ortasından bölünmez.
+
+> Çeviri yalnızca metni değiştirir: klip seçimi, kesim noktaları ve ses orijinal videodan gelir.
 
 İş kimliği tarayıcıda saklanır; sayfayı yenilesen bile devam eden iş kaldığı yerden gösterilir.
 
@@ -208,6 +212,7 @@ Konuşma dili listesinde 35+ yaygın dil vardır; **Otomatik algıla** seçildi�
 | `CLIPSS_KEEP_SOURCE` | `false` | Kaynağı iş sonrası sakla |
 | `CLIPSS_COOKIES_FILE` | — | Giriş gerektiren videolar için çerez dosyası |
 | `CLIPSS_OPENAI_API_KEY` | — | Opsiyonel LLM sıralaması |
+| `CLIPSS_TRANSLATE_MODEL` | `JustFrederik/nllb-200-distilled-600M-ct2-int8` | Yerel altyazı çevirisi modeli (~620 MB, ilk seferde indirilir) |
 | `CLIPSS_SERVER_COST_PER_HOUR_USD` | `0.24` | Maliyet hesabı için saat ücreti |
 
 > **Hız / kalite dengesi:** `tiny` çok hızlı ama Türkçe'de hata yapar. `small` iyi bir varsayılan. `medium` belirgin şekilde daha iyi, yaklaşık 2,5× yavaş.
@@ -273,13 +278,13 @@ Kendi bilgisayarında çalıştırıyorsan tek maliyet elektriktir (ekran kartı
 ```bash
 curl -X POST http://127.0.0.1:8000/api/jobs \
   -F "file=@bolum.mp4" \
-  -F 'options={"clip_count":12,"min_duration":15,"max_duration":45,"aspect":"9:16","subtitle_style":"pop","brand":"northside"}'
+  -F 'options={"clip_count":12,"min_duration":15,"max_duration":45,"aspect":"9:16","subtitle_style":"pop","brand":"northside","language":"auto","subtitle_language":"source"}'
 
 curl http://127.0.0.1:8000/api/jobs/JOB_ID
 curl -O http://127.0.0.1:8000/api/jobs/JOB_ID/download
 ```
 
-`options` alanları: `clip_count`, `min_duration`, `max_duration`, `aspect`, `subtitle_style` (`pop`, `boxed`, `clean`, `none`), `brand`, `layout`, `language`. `none` altyazıyı tamamen kapatır; MP4’e yazı yakılmaz ve SRT üretilmez.
+`options` alanları: `clip_count`, `min_duration`, `max_duration`, `aspect`, `subtitle_style` (`pop`, `boxed`, `clean`, `none`), `brand`, `layout`, `language`, `subtitle_language`. `none` altyazıyı tamamen kapatır; MP4’e yazı yakılmaz ve SRT üretilmez. `subtitle_language` `source` (varsayılan, konuşulan dil) veya `tr`, `en`, `de` gibi bir hedef dildir; kaynaktan farklıysa altyazı yerel NLLB modeliyle çevrilir. Desteklenmeyen kodlar sessizce `source`a düşer.
 
 ---
 
